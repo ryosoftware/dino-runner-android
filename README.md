@@ -3,11 +3,11 @@ full screen, in any orientation and without an Internet connection.
 
 ## Installation
 
-1. Open the `DinoApp` folder in **Android Studio** (File > Open) and wait for the Gradle
+1. Clone the repo then Open the project folder in **Android Studio** (File > Open) and wait for the Gradle
    sync to finish. The first sync downloads everything the build needs.
 2. On your phone, enable **Developer options** and **USB debugging**, then connect it
    to your computer.
-3. Press **Run ▶**. The app is installed and launched.
+3. Press **Run**. The app is installed and launched.
 
 To build an APK and install it manually: *Build > Generate App Bundles or APKs > Generate APKs*.
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Copy it to your phone and
