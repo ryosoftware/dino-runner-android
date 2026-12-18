@@ -1,5 +1,3 @@
-# Dino (Android app)
-
 A simple native app that runs the Chrome dinosaur game in a WebView,
 full screen, in any orientation and without an Internet connection.
 
