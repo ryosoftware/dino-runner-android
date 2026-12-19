@@ -21,6 +21,7 @@ The project uses AGP 9.0.1 and Gradle 9.1.0, which run on JDK 17 to 25.
 - Tap the screen to start and to jump.
 - After *game over*, tap again to restart.
 - Your high score is kept between games.
+- The gear button opens the settings: play in silence and theme (light, dark or auto day/night cycle). Preferences are kept between games.
 
 ## Project structure
 

@@ -16,6 +16,82 @@ body.inverted {
   background-color: #f7f7f7;
 }
 
+/* App: in-game settings (sound and theme). */
+.dino-settings {
+  font-family: sans-serif;
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 10;
+}
+
+.dino-settings-toggle {
+  background: rgba(247, 247, 247, .75);
+  border: 1px solid rgba(0, 0, 0, .2);
+  border-radius: 50%;
+  color: #333;
+  cursor: pointer;
+  font-size: 22px;
+  height: 44px;
+  line-height: 40px;
+  padding: 0;
+  width: 44px;
+}
+
+.dino-settings-panel {
+  background: rgba(247, 247, 247, .95);
+  border: 1px solid rgba(0, 0, 0, .2);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .2);
+  color: #333;
+  font-size: 14px;
+  margin-top: 8px;
+  min-width: 220px;
+  padding: 12px;
+  right: 0;
+  position: absolute;
+}
+
+.dino-settings-panel.hidden {
+  display: none;
+}
+
+.dino-settings-row {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  min-height: 40px;
+}
+
+.dino-settings-row + .dino-settings-row {
+  align-items: flex-start;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+  margin-top: 8px;
+  padding-top: 10px;
+}
+
+.dino-theme-options {
+  display: flex;
+  gap: 4px;
+}
+
+.dino-theme-options button {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .25);
+  border-radius: 4px;
+  color: #333;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+.dino-theme-options button.selected {
+  background: #333;
+  border-color: #333;
+  color: #fff;
+}
+
 .icon {
   -webkit-user-select: none;
   user-select: none;

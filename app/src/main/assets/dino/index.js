@@ -50,6 +50,8 @@
         this.paused = false;
         this.inverted = false;
         this.invertTimer = 0;
+        this.muted = false;
+        this.theme = 'auto';
         this.resizeTimerId_ = null;
 
         this.playCount = 0;
@@ -72,6 +74,15 @@
         }
     }
     window['Runner'] = Runner;
+
+    Runner.storage = {
+        get: function (key) {
+            try { return localStorage.getItem(key); } catch (err) { return null; }
+        },
+        set: function (key, value) {
+            try { localStorage.setItem(key, value); } catch (err) {}
+        }
+    };
 
 
     /**
@@ -152,7 +163,8 @@
         INVERTED: 'inverted',
         SNACKBAR: 'snackbar',
         SNACKBAR_SHOW: 'snackbar-show',
-        TOUCH_CONTROLLER: 'controller'
+        TOUCH_CONTROLLER: 'controller',
+        SETTINGS: 'dino-settings'
     };
 
 
@@ -402,11 +414,107 @@
                 }
             } catch (err) {}
 
+            this.loadSettings();
+            this.initSettingsUI();
+            this.applyTheme();
+
             this.startListening();
             this.update();
 
             window.addEventListener(Runner.events.RESIZE,
                 this.debounceResize.bind(this));
+        },
+
+        /**
+         * Load saved sound and theme preferences.
+         */
+        loadSettings: function () {
+            var savedTheme = Runner.storage.get('dinoTheme');
+            if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') {
+                this.theme = savedTheme;
+            }
+            this.muted = Runner.storage.get('dinoMuted') === 'true';
+        },
+
+        /**
+         * Wire the in-game settings panel.
+         */
+        initSettingsUI: function () {
+            var settingsEl = document.getElementById(Runner.classes.SETTINGS);
+            if (!settingsEl) {
+                return;
+            }
+
+            var toggle = settingsEl.querySelector('#dino-settings-toggle');
+            var panel = settingsEl.querySelector('#dino-settings-panel');
+            var mutedInput = settingsEl.querySelector('#dino-muted');
+            var themeButtons = settingsEl.querySelectorAll('#dino-theme button');
+
+            mutedInput.checked = this.muted;
+            this.syncThemeButtons(themeButtons);
+
+            toggle.addEventListener(Runner.events.CLICK, function () {
+                var open = panel.classList.toggle('hidden') === false;
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
+            mutedInput.addEventListener(Runner.events.CLICK, function (e) {
+                e.stopPropagation();
+                this.muted = mutedInput.checked;
+                Runner.storage.set('dinoMuted', this.muted ? 'true' : 'false');
+            }.bind(this));
+
+            Array.prototype.forEach.call(themeButtons, function (button) {
+                button.addEventListener(Runner.events.CLICK, function (e) {
+                    e.stopPropagation();
+                    this.theme = button.getAttribute('data-theme');
+                    Runner.storage.set('dinoTheme', this.theme);
+                    this.syncThemeButtons(themeButtons);
+                    this.applyTheme();
+                    if (this.horizon) {
+                        this.horizon.nightMode.update(this.inverted);
+                    }
+                }.bind(this));
+            }, this);
+
+            settingsEl.addEventListener(Runner.events.TOUCHSTART, function (e) {
+                e.stopPropagation();
+            }.bind(this));
+            settingsEl.addEventListener(Runner.events.MOUSEDOWN, function (e) {
+                e.stopPropagation();
+            }.bind(this));
+        },
+
+        syncThemeButtons: function (themeButtons) {
+            Array.prototype.forEach.call(themeButtons, function (button) {
+                var selected = button.getAttribute('data-theme') === this.theme;
+                button.classList.toggle('selected', selected);
+                button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            }, this);
+        },
+
+        applyTheme: function (resetTimer) {
+            if (this.theme === 'light') {
+                this.invertTrigger = false;
+                this.inverted = false;
+                this.invertTimer = 0;
+                document.body.classList.remove(Runner.classes.INVERTED);
+            } else if (this.theme === 'dark') {
+                this.invertTrigger = true;
+                this.inverted = true;
+                this.invertTimer = 0;
+                document.body.classList.add(Runner.classes.INVERTED);
+            } else {
+                if (resetTimer) {
+                    this.invertTrigger = false;
+                    this.inverted = false;
+                    this.invertTimer = 0;
+                    document.body.classList.remove(Runner.classes.INVERTED);
+                } else {
+                    this.invertTrigger = false;
+                    this.inverted = document.body.classList.contains(Runner.classes.INVERTED);
+                }
+            }
         },
 
         /**
@@ -602,23 +710,25 @@
                 }
 
                 // Night mode.
-                if (this.invertTimer > this.config.INVERT_FADE_DURATION) {
-                    this.invertTimer = 0;
-                    this.invertTrigger = false;
-                    this.invert();
-                } else if (this.invertTimer) {
-                    this.invertTimer += deltaTime;
-                } else {
-                    var actualDistance =
-                        this.distanceMeter.getActualDistance(Math.ceil(this.distanceRan));
+                if (this.theme === 'auto') {
+                    if (this.invertTimer > this.config.INVERT_FADE_DURATION) {
+                        this.invertTimer = 0;
+                        this.invertTrigger = false;
+                        this.invert();
+                    } else if (this.invertTimer) {
+                        this.invertTimer += deltaTime;
+                    } else {
+                        var actualDistance =
+                            this.distanceMeter.getActualDistance(Math.ceil(this.distanceRan));
 
-                    if (actualDistance > 0) {
-                        this.invertTrigger = !(actualDistance %
-                            this.config.INVERT_DISTANCE);
+                        if (actualDistance > 0) {
+                            this.invertTrigger = !(actualDistance %
+                                this.config.INVERT_DISTANCE);
 
-                        if (this.invertTrigger && this.invertTimer === 0) {
-                            this.invertTimer += deltaTime;
-                            this.invert();
+                            if (this.invertTrigger && this.invertTimer === 0) {
+                                this.invertTimer += deltaTime;
+                                this.invert();
+                            }
                         }
                     }
                 }
@@ -698,7 +808,7 @@
                 e.preventDefault();
             }
 
-            if (e.target != this.detailsButton) {
+            if (e.target != this.detailsButton && !isSettingsTarget(e.target)) {
                 if (!this.crashed && (Runner.keycodes.JUMP[e.keyCode] ||
                     e.type == Runner.events.TOUCHSTART)) {
                     if (!this.playing) {
@@ -860,7 +970,7 @@
                 this.horizon.reset();
                 this.tRex.reset();
                 this.playSound(this.soundFx.BUTTON_PRESS);
-                this.invert(true);
+                this.applyTheme(true);
                 this.update();
             }
         },
@@ -919,6 +1029,9 @@
          * @param {SoundBuffer} soundBuffer
          */
         playSound: function (soundBuffer) {
+            if (this.muted) {
+                return;
+            }
             if (soundBuffer) {
                 var sourceNode = this.audioContext.createBufferSource();
                 sourceNode.buffer = soundBuffer;
@@ -1046,6 +1159,17 @@
             bytes[i] = str.charCodeAt(i);
         }
         return bytes.buffer;
+    }
+
+
+    /**
+     * Check whether an event target belongs to the settings panel.
+     * @param {Node} target
+     * @return {boolean}
+     */
+    function isSettingsTarget(target) {
+        var settingsEl = document.getElementById(Runner.classes.SETTINGS);
+        return !!(settingsEl && target && settingsEl.contains(target));
     }
 
 

@@ -10,6 +10,23 @@
 </head>
 
 <body id="t" class="offline">
+    <div id="dino-settings" class="dino-settings">
+        <button id="dino-settings-toggle" class="dino-settings-toggle" type="button" aria-label="Ajustes" aria-expanded="false">⚙</button>
+        <div id="dino-settings-panel" class="dino-settings-panel hidden">
+            <label class="dino-settings-row">
+                <span>Jugar en silencio</span>
+                <input id="dino-muted" type="checkbox">
+            </label>
+            <div class="dino-settings-row">
+                <span>Tema</span>
+                <div id="dino-theme" class="dino-theme-options" role="group" aria-label="Tema">
+                    <button type="button" data-theme="light">Claro</button>
+                    <button type="button" data-theme="dark">Oscuro</button>
+                    <button type="button" data-theme="auto">Auto</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div id="main-frame-error" class="interstitial-wrapper">
         <div id="main-content">
             <div class="icon icon-offline" alt=""></div>
